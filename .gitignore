@@ -1,3 +1,4 @@
 __pycache__/
 *.pyc
 offload-log.tsv
+CONTEXT.md
