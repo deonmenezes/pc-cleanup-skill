@@ -28,7 +28,6 @@ def main():
     src, dest = Path(args[0]).resolve(), args[1].rstrip("/")
     apply = "--apply" in sys.argv
     days = float(sys.argv[sys.argv.index("--min-age-days") + 1]) if "--min-age-days" in sys.argv[:-1] else 3
-    rclone = shutil.which("rclone") or sys.exit("rclone not found: install it and run `rclone config` first")
     cutoff = time.time() - days * 86400
 
     files = []
@@ -47,6 +46,8 @@ def main():
     if not apply or not files:
         print("dry run: add --apply to copy, verify and delete")
         return
+    rclone = os.environ.get("RCLONE") or shutil.which("rclone") or sys.exit(
+        "rclone not found: install it (https://rclone.org), run `rclone config`, or set RCLONE to its full path")
 
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as fl:
         for p, _, _ in files:

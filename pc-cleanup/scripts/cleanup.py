@@ -47,7 +47,8 @@ ASK_FIRST = [
     ("Gradle cache", HOME / ".gradle"),
     ("Downloads folder", HOME / "Downloads"),
 ]
-LAUNCHERS = {"launcher", "directxredist", "gameinputredist", "epic online services", "steamworks shared", "gamesave"}
+LAUNCHERS = {"launcher", "directxredist", "gameinputredist", "epic online services", "steamworks shared", "gamesave",
+             "shaders", "content"}
 
 
 def size(p: Path) -> int:
@@ -95,13 +96,19 @@ def free_space():
 def steam_libraries():
     """Every Steam library, read from Steam's own libraryfolders.vdf (folder names can lie)."""
     libs = set()
-    for d in DRIVES:
-        for guess in ("Program Files (x86)/Steam", "Steam", "SteamLibrary"):
-            vdf = Path(d) / guess / "steamapps" / "libraryfolders.vdf"
-            if vdf.exists():
-                libs.add(vdf.parent)
-                for m in re.finditer(r'"path"\s+"([^"]+)"', vdf.read_text(errors="ignore")):
-                    libs.add(Path(m.group(1).replace("\\\\", "\\")) / "steamapps")
+    roots = [Path(d) / g for d in DRIVES for g in ("Program Files (x86)/Steam", "Steam", "SteamLibrary")]
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as k:
+            roots.insert(0, Path(winreg.QueryValueEx(k, "SteamPath")[0]))  # Steam can live anywhere
+    except OSError:
+        pass
+    for root in roots:
+        vdf = root / "steamapps" / "libraryfolders.vdf"
+        if vdf.exists():
+            libs.add(vdf.parent)
+            for m in re.finditer(r'"path"\s+"([^"]+)"', vdf.read_text(errors="ignore")):
+                libs.add(Path(m.group(1).replace("\\\\", "\\")) / "steamapps")
     return [p for p in libs if (p / "common").is_dir()]
 
 
