@@ -10,7 +10,7 @@ One script measures, clears only what is safe, and hands you a list for everythi
 
 ```bash
 python $S scan                 # free space, safe caches (dry run), ask-first items, games, idle folders, RAM
-python $S safe --apply         # clear re-downloadable caches: npm, pip, uv, pnpm prune; temp, crash dumps, shader
+python $S safe --apply         # clear re-downloadable caches: npm, pip, uv, yarn, pnpm prune; temp, crash dumps, shader
                                # caches and npx downloads with nothing inside changed for 2 days (npx: 7)
 python $S memory               # RAM free + the apps using the most
 python $S memory --close "Spotify,Notepad"   # ask named apps to close (like clicking X, never force-kill)
@@ -43,7 +43,8 @@ Google Drive creates only about one file per second, so thousands of small image
 - **Delete a Steam game properly:** close Steam, remove `steamapps\common\<game>` and its `appmanifest_<id>.acf`, then
   delete the dead Start menu / desktop shortcuts. Or uninstall it from the launcher.
 - **Never delete without a yes:** Docker data, Android SDK/emulators, `~\.cache` (AI models), the Recycle Bin (permanent),
-  the page file (resizing needs a restart), anything in a Claude/agent temp folder (a live session may be using it).
+  the page file (resizing needs a restart), the hibernation file (`powercfg /h off` also kills Fast Startup),
+  `C:\Windows.old` (removing it loses the rollback to the previous Windows), anything in a Claude/agent temp folder (a live session may be using it).
 - **Leave `C:\Windows\SoftwareDistribution\Download` alone**: clearing it mid-update can break a pending update.
   Disk Cleanup's "Windows Update Cleanup" is the safe way.
 - **Memory:** the browser is usually the hog. Chrome's Memory Saver (Settings > Performance) puts idle tabs to sleep.
@@ -61,6 +62,8 @@ Google Drive creates only about one file per second, so thousands of small image
 | build leftovers (target, gradle, Unity) | [kondo](https://github.com/tbillington/kondo) | `kondo --older 3M D:\ E:\` | `winget install tbillington.kondo` |
 | big files, duplicates, empty folders | [Czkawka](https://github.com/qarmin/czkawka) | `czkawka_cli big -d C:\Users -n 50 -f big.txt` (report only, never `-D`) | `winget install qarmin.czkawka.cli` |
 | what is taking the space | [dust](https://github.com/bootandy/dust) / [gdu](https://github.com/dundee/gdu) | `dust -d 2 -n 40 C:\` | `winget install bootandy.dust` |
+| same, as a picture | [WinDirStat](https://github.com/windirstat/windirstat) (open source) or WizTree (free, not open source, reads the MFT so it scans in seconds) | GUI treemap; look only, delete from Explorer | `winget install WinDirStat.WinDirStat` / `winget install AntibodySoftware.WizTree` |
+| keep it clean afterwards | Storage Sense | Settings > System > Storage > Storage Sense: temp files on, Recycle Bin after 30 days only if the user agrees | built in |
 | old driver packages (often 5-20 GB) | [DriverStore Explorer](https://github.com/lostindark/DriverStoreExplorer) | GUI: remove only old versions, never the driver in use | GitHub release |
 | shrink folders without deleting | [CompactGUI](https://github.com/IridiumIO/CompactGUI) or `compact /c /s /exe:lzx <dir>` | for static folders (apps, SDKs, old projects) | built in / GitHub release |
 | who is locking a file | [System Informer](https://github.com/winsiderss/systeminformer) | find the handle behind "Access is denied" | GitHub release |

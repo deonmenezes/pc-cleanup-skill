@@ -29,6 +29,7 @@ SAFE_COMMANDS = [
     ("pip cache", [sys.executable, "-m", "pip", "cache", "purge"], LOCAL / "pip" / "cache"),
     ("uv cache", ["uv", "cache", "clean"], LOCAL / "uv" / "cache"),
     ("pnpm store (unreferenced)", ["pnpm", "store", "prune"], LOCAL / "pnpm" / "store"),
+    ("yarn cache", ["yarn", "cache", "clean"], LOCAL / "Yarn" / "Cache"),
 ]
 # Folders whose contents are removed when NOTHING inside changed for N days. Links/junctions are never followed.
 SAFE_DIRS = [
@@ -145,6 +146,17 @@ def ask_first():
     for line in out:
         name, sz = line.split("|")
         print(f"  {gb(int(sz))}  page file {name} (Windows setting; resizing needs a restart)")
+    sysdrive = os.environ.get("SystemDrive", "C:") + "\\"
+    hib = Path(sysdrive) / "hiberfil.sys"
+    try:
+        print(f"  {gb(os.stat(hib).st_size)}  hibernation file {hib} (`powercfg /h off` as admin removes it;"
+              " also turns off Fast Startup)")
+    except OSError:
+        pass
+    old = Path(sysdrive) / "Windows.old"
+    if old.exists():
+        print(f"  {gb(size(old))}  {old}: previous Windows install, rollback is lost once removed"
+              " (remove it via Disk Cleanup > 'Previous Windows installation(s)')")
     print("  Recycle Bin: emptying it is permanent, so it is left to you.")
     print("  Docker build cache: `docker builder prune -f` (re-downloads, but your call).")
 

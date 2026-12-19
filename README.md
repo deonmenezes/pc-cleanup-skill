@@ -8,7 +8,7 @@ This is that skill, cleaned up for anyone to use.
 ## What it does
 
 - **Scans** every drive: free space, caches, games, Docker, Android emulators, AI models, old untouched folders, RAM hogs.
-- **Clears only safe stuff by itself**: package caches (npm, pip, uv, pnpm) and old temp/shader/crash files that tools re-create.
+- **Clears only safe stuff by itself**: package caches (npm, pip, uv, yarn, pnpm) and old temp/shader/crash files that tools re-create.
 - **Moves photos and videos to the cloud** with [rclone](https://rclone.org), and deletes a local file only after the
   cloud copy's hash matches.
 - **Asks you** before anything big: games, Docker, emulators, AI models, the Recycle Bin, the page file.
